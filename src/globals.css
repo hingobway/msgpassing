@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-rdev: --alpha(var(--color-red-500) / 50%);
+  --color-tblack: var(--color-zinc-900);
+  --color-twhite: var(--color-zinc-50);
+
+  --default-font-family: system-ui, sans-serif;
+}
+
+body {
+  @apply antialiased overflow-hidden;
+  @apply bg-tblack text-twhite;
+}
