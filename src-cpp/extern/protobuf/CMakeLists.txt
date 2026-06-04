@@ -5,7 +5,7 @@ add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/protobuf)
 # ------------------------------------------
 
 # local proto lib with our types
-add_library(proto_gen)
+add_library(proto_gen STATIC)
 
 file(GLOB_RECURSE LOC_PROTO_SRC CONFIGURE_DEPENDS
   "${CMAKE_HOME_DIRECTORY}/protos/**/*.cc"
@@ -19,3 +19,7 @@ target_include_directories(proto_gen PUBLIC
 target_link_libraries(proto_gen PUBLIC
   protobuf::libprotobuf
 )
+
+if(NOT MSVC)
+  target_compile_options(proto_gen PRIVATE -w)
+endif()

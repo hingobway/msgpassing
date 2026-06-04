@@ -1,0 +1,12 @@
+#!/bin/bash
+
+bash -e << EOF
+pnpm install
+pnpm typegen
+
+cd src-cpp
+./config.sh
+cd build
+ninja
+
+EOF

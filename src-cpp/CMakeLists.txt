@@ -10,6 +10,10 @@ add_subdirectory(extern/protobuf)
 
 add_executable(${PROJECT_NAME})
 
+if(NOT MSVC)
+  target_compile_options(${PROJECT_NAME} PRIVATE -Wall)
+endif()
+
 target_sources(${PROJECT_NAME} PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/src/main.cpp
 )

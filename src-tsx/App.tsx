@@ -21,13 +21,13 @@ export default function App() {
 
   return (
     <>
-      <div className="fixed inset-0 gap-4 flex flex-col p-4 *:bg-zinc-800 *:border *:border-zinc-400/25 *:rounded-md">
+      <div className="fixed inset-0 flex flex-col gap-4 p-4 *:rounded-md *:border *:border-zinc-400/25 *:bg-zinc-800">
         <input
           type="text"
           placeholder="drop a msg hexdump here..."
           value={binIn}
           onChange={(e) => setBinIn(e.currentTarget.value)}
-          className="p-2 focus:outline-none font-mono focus:border-twhite/60"
+          className="focus:border-twhite/60 p-2 font-mono focus:outline-none"
         />
         <div className="flex-1 p-4">
           {mymsg !== null ? (

@@ -3,35 +3,34 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <format>
-#include <iostream>
 #include <vector>
 
-#define LOG(msg, ...)                                                          \
-  std::cout << std::format(msg "\n" __VA_OPT__(, ) __VA_ARGS__)
-#define LOGC(msg, ...) std::cout << std::format(msg __VA_OPT__(, ) __VA_ARGS__)
+#include "util/log.h"
 
-int main() {
-  using base::v1::User;
+int main()
+{
+   using base::v1::User;
 
-  User user;
-  // user.set_age(39);
-  user.set_name("michael b foster");
-  user.set_role(User::ROLE_CONTRIBUTOR);
+   if (false)
+      return 1;
 
-  for (size_t i = 0; i < 1; i++) {
-    auto &note = *user.add_notes();
-    note.set_body(std::format("this is note number {}", i + 1));
-  }
+   User user;
+   // user.set_age(39);
+   user.set_name("michael b foster");
+   user.set_role(User::ROLE_CONTRIBUTOR);
+   for (size_t i = 0; i < 2; i++) {
+      auto& note = *user.add_notes();
+      note.set_body(std::format("note #{}", i + 1));
+   }
 
-  std::vector<uint8_t> msg(user.ByteSizeLong());
-  (void)user.SerializeToArray(msg.data(), msg.size());
+   std::vector<uint8_t> msg(user.ByteSizeLong());
+   (void)user.SerializeToArray(msg.data(), msg.size());
 
-  LOG("THE MESSAGE:");
-  for (const auto &b : msg) {
-    LOGC("{:02X}", b);
-  }
-  LOG("\n");
+   LOG("THE MESSAGE:");
+   for (const auto& b : msg) {
+      LOGC("{:02X}", b);
+   }
+   LOG("\n");
 
-  return 0;
+   return 0;
 }
