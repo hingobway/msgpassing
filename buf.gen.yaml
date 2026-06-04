@@ -9,9 +9,9 @@ managed:
       value: SPEED
 
 plugins:
-  - remote: buf.build/bufbuild/es:v2.12.0
+  - local: protoc-gen-es
     out: src-tsx/protos
-  - remote: buf.build/protocolbuffers/cpp:v35.0
+  - protoc_builtin: cpp
     out: src-cpp/protos
 
 inputs:
