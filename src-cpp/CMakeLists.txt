@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 
 add_subdirectory(extern/protobuf)
+add_subdirectory(extern/civetweb)
 
 add_executable(${PROJECT_NAME})
 
@@ -16,10 +17,11 @@ endif()
 
 target_sources(${PROJECT_NAME} PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/src/main.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/src/ws.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-  proto_gen
+  proto_gen civetweb
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

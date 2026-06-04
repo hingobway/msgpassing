@@ -1,3 +1,6 @@
 [submodule "src-cpp/extern/protobuf/protobuf"]
 	path = src-cpp/extern/protobuf/protobuf
 	url = https://github.com/protocolbuffers/protobuf.git
+[submodule "src-cpp/extern/civetweb/civetweb"]
+	path = src-cpp/extern/civetweb/civetweb
+	url = https://github.com/civetweb/civetweb.git
