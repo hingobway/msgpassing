@@ -1,0 +1,18 @@
+version: v2
+
+managed:
+  enabled: true
+  override:
+    - file_option: java_multiple_files # this is so dumb
+      value: false
+    - file_option: optimize_for
+      value: CODE_SIZE
+
+plugins:
+  - remote: buf.build/bufbuild/es:v2.12.0
+    out: src-tsx/protos
+  - remote: buf.build/protocolbuffers/cpp:v35.0
+    out: src-cpp/protos
+
+inputs:
+  - directory: proto

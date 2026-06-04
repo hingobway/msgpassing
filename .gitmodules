@@ -1,0 +1,3 @@
+[submodule "src-cpp/extern/protobuf/protobuf"]
+	path = src-cpp/extern/protobuf/protobuf
+	url = https://github.com/protocolbuffers/protobuf.git

@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-@theme {
+@theme inline {
   --color-rdev: --alpha(var(--color-red-500) / 50%);
   --color-tblack: var(--color-zinc-900);
   --color-twhite: var(--color-zinc-50);
@@ -9,6 +9,6 @@
 }
 
 body {
-  @apply antialiased overflow-hidden;
+  @apply antialiased overflow-hidden text-sm;
   @apply bg-tblack text-twhite;
 }
