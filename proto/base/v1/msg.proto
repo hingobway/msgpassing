@@ -1,0 +1,19 @@
+edition = "2024";
+
+package base.v1;
+
+message BaseMessage {
+  oneof msg {
+    Type1 type1 = 1;
+    Type2 type2 = 2;
+  }
+
+  message Type1 {
+    string hello = 1;
+  }
+
+  message Type2 {
+    bool status = 1;
+    string hello = 2;
+  }
+}

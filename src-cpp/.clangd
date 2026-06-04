@@ -1,5 +1,5 @@
 InlayHints:
   Enabled: true
   DeducedTypes: false
-Documentation:
-  CommentFormat: Doxygen
+# Documentation:
+#   CommentFormat: Doxygen
