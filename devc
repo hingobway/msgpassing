@@ -1,0 +1,12 @@
+#!/bin/bash
+
+bash -e << EOF
+cd src-cpp/build
+ninja
+
+echo -----------------------------
+echo
+
+./msgpassing
+
+EOF
