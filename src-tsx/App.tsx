@@ -1,5 +1,5 @@
 import * as buf from '@bufbuild/protobuf';
-import { User_Role, UserSchema } from './gen/base/v1/user_pb';
+import { User_Role, UserSchema } from './protos/base/v1/user_pb';
 import { useMemo } from 'react';
 
 export default function App() {

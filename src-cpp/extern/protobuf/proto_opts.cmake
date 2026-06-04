@@ -1,0 +1,16 @@
+set(protobuf_BUILD_PROTOBUF_BINARIES ON CACHE BOOL "Build protobuf libraries and protoc compiler" FORCE)
+
+set(protobuf_INSTALL OFF CACHE BOOL "Install protobuf binaries and files" FORCE)
+set(protobuf_BUILD_TESTS OFF CACHE BOOL "Build tests" FORCE)
+set(protobuf_BUILD_CONFORMANCE OFF CACHE BOOL "Build conformance tests" FORCE)
+set(protobuf_BUILD_EXAMPLES OFF CACHE BOOL "Build examples" FORCE)
+set(protobuf_BUILD_PROTOC_BINARIES OFF CACHE BOOL "Build libprotoc and protoc compiler" FORCE)
+set(protobuf_BUILD_LIBPROTOC OFF CACHE BOOL "Build libprotoc" FORCE)
+set(protobuf_BUILD_LIBUPB OFF CACHE BOOL "Build libupb" FORCE)
+set(protobuf_DISABLE_RTTI OFF CACHE BOOL "Remove runtime type information in the binaries" FORCE)
+set(protobuf_ALLOW_CCACHE OFF CACHE BOOL "Adjust build flags to allow for ccache support." FORCE)
+set(protobuf_FORCE_FETCH_DEPENDENCIES OFF CACHE BOOL "Force all dependencies to be downloaded from GitHub.  Local installations will be ignored." FORCE)
+set(protobuf_LOCAL_DEPENDENCIES_ONLY OFF CACHE BOOL "Prevent downloading any dependencies from GitHub. If this option is set, the dependency must be available locally as an installed package." FORCE)
+
+set(ABSL_BUILD_TESTING OFF CACHE BOOL "Disable Abseil tests" FORCE)
+set(BUILD_SHARED_LIBS OFF)
