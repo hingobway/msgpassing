@@ -34,10 +34,10 @@ export default function App() {
             <pre className="">
               <code>
                 age={mymsg.age}, is set ={' '}
-                {String(buf.isFieldSet(mymsg, UserSchema.field.age))}
+                {'' + buf.isFieldSet(mymsg, UserSchema.field.age)}
                 <br />
                 role={User_Role[mymsg.role]}, is set ={' '}
-                {String(buf.isFieldSet(mymsg, UserSchema.field.role))}
+                {'' + buf.isFieldSet(mymsg, UserSchema.field.role)}
                 <br />
                 <br />
                 {JSON.stringify(buf.toJson(UserSchema, mymsg), undefined, 2)}

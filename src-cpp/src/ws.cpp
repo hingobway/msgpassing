@@ -135,7 +135,7 @@ void start_ws()
    // clang-format off
    std::vector<std::string> options = {
       "listening_ports",               std::format("{}", PORT),
-      "enable_websocket_ping_pong","no",
+      "enable_websocket_ping_pong","yes",
       
       // cors
       "access_control_allow_headers",  "*",

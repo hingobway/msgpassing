@@ -1,5 +1,12 @@
+# yaml-language-server: $schema=https://www.schemastore.org/clangd.json
+
 InlayHints:
   Enabled: true
   DeducedTypes: false
+
+# Completion:
+#   ArgumentLists: Delimiters
+#   HeaderInsertion: IWYU
+
 # Documentation:
 #   CommentFormat: Doxygen

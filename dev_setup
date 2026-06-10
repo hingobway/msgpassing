@@ -1,6 +1,7 @@
 #!/bin/bash
 
 bash -e << EOF
+cd "$( dirname -- "${BASH_SOURCE[0]}" )"
 pnpm install
 pnpm typegen
 

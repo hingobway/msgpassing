@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <thread>
 #include <vector>
 
 #include "util/log.h"
@@ -23,7 +24,7 @@ int main()
       std::vector<uint8_t> bin(bmsg.ByteSizeLong());
       (void)bmsg.SerializeToArray(bin.data(), bin.size());
 
-      LOG("THE MESSAGE:");
+      LOG("{}:", msg.GetTypeName());
       for (const auto &b : bin)
       {
          LOGC("{:02X}", b);
@@ -59,16 +60,28 @@ int main()
    std::vector<uint8_t> msg(user.ByteSizeLong());
    (void)user.SerializeToArray(msg.data(), msg.size());
 
-   LOG("THE MESSAGE:");
+   LOG("{}:", user.GetTypeName());
    for (const auto &b : msg)
    {
       LOGC("{:02X}", b);
    }
    LOG("\n");
 
-   start_ws();
+   LOG("# of threads possible is {}", std::thread::hardware_concurrency());
+
+   std::thread ws_thread(start_ws);
 
    LOG("exiting now...");
+
+   if (ws_thread.joinable())
+   {
+      LOG("ws joined!");
+      ws_thread.join();
+   }
+   else
+   {
+      LOG("couldnt join ws.");
+   }
 
    return 0;
 }
