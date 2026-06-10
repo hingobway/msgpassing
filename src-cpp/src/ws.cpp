@@ -2,12 +2,13 @@
 #include <format>
 #include <memory>
 #include <mutex>
-#include <sstream>
 #include <thread>
 #include <unordered_map>
 
 #include "CivetServer.h"
+#include "base/v1/msg.pb.h"
 #include "civetweb.h"
+#include "msg_q.h"
 #include "util/log.h"
 
 using namespace std::chrono_literals;
@@ -21,49 +22,56 @@ class WebSocketBase : public CivetWebSocketHandler
 
    bool handleConnection(CivetServer *server, const mg_connection *conn) override
    {
+      (void)server, (void)conn;
+
       return true;
    }
 
    void handleReadyState(CivetServer *server, mg_connection *conn) override
    {
+      (void)server, (void)conn;
+
       std::unique_lock<std::mutex> lock(mutex_);
       pool_.emplace(conn, std::make_shared<std::mutex>());
    }
 
    bool handleData(CivetServer *server, mg_connection *conn, int bits, char *data, size_t data_len) override
    {
+      (void)server, (void)conn;
+
       if ((bits & 0x0F) == MG_WEBSOCKET_OPCODE_CONNECTION_CLOSE)
       {
          return false;
       }
-      data_.write(data, data_len);
-      if (current_opcode_ == 0x00)
-      {
-         current_opcode_ = bits & 0x7f;
-      }
+
+      // Handle binary message - accumulate fragments until final fragment
       bool is_final_fragment = bits & 0x80;
       if (is_final_fragment)
       {
-         switch (current_opcode_)
+         // Process accumulated binary data
+         std::string binary_data(data, data_len);
+
+         // Try to parse as BaseMessage
+         base::v1::BaseMessage message;
+         if (message.ParseFromArray(data, data_len))
          {
-         case MG_WEBSOCKET_OPCODE_TEXT: {
-            LOG("RECEIVED: {}", data_.str());
+            LOG("RECEIVED BINARY MESSAGE: {}", message.GetTypeName());
+
+            // Route to message router
+            msgq_->push_message(message);
          }
-         break;
-         default: {
+         else
+         {
+            LOG("DROPPED INVALID BINARY MESSAGE");
          }
-         break;
-         }
-         current_opcode_ = 0x00;
-         this->sendData(conn, data_.str()); // response
-         data_.clear();
-         data_.str(std::string());
       }
       return true;
    }
 
    void handleClose(CivetServer *server, const mg_connection *conn) override
    {
+      (void)server;
+
       auto *connection = const_cast<mg_connection *>(conn);
       std::shared_ptr<std::mutex> user_lock;
       {
@@ -111,17 +119,18 @@ class WebSocketBase : public CivetWebSocketHandler
       return true;
    }
 
-   thread_local static std::stringstream data_;
-   thread_local static unsigned char current_opcode_;
+   // Set the message router instance
+   void setMessageRouter(std::shared_ptr<msg_q_t> router)
+   {
+      msgq_ = router;
+   }
 
  private:
    const std::string name_;
    mutable std::mutex mutex_;
    std::unordered_map<mg_connection *, std::shared_ptr<std::mutex>> pool_;
+   std::shared_ptr<msg_q_t> msgq_;
 };
-
-thread_local unsigned char WebSocketBase::current_opcode_ = 0x00;
-thread_local std::stringstream WebSocketBase::data_;
 
 // ----------------------
 
@@ -146,6 +155,11 @@ void start_ws()
 
    auto server = std::make_shared<CivetServer>(options);
    auto ws = std::make_shared<WebSocketBase>("simple");
+
+   // Create and set up message router
+   auto msgq = std::make_shared<msg_q_t>();
+   ws->setMessageRouter(msgq);
+
    server->addWebSocketHandler("/ws", *ws);
    while (true)
    {

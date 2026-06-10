@@ -12,12 +12,14 @@ add_subdirectory(extern/civetweb)
 add_executable(${PROJECT_NAME})
 
 if(NOT MSVC)
-  target_compile_options(${PROJECT_NAME} PRIVATE -Wall)
+  target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra)
 endif()
 
 target_sources(${PROJECT_NAME} PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/src/main.cpp
   ${CMAKE_CURRENT_LIST_DIR}/src/ws.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/src/msg_q.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/src/msg_handler.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

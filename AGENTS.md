@@ -1,5 +1,20 @@
 # msgpassing Project Overview
 
+## BANNED BASH COMMANDS (**IMPORTANT!!**)
+
+Bash commands may only be used if they are *non-destructive*. For example, you may use `mkdir`, but you may not use `rm`.
+
+NEVER USE the following commands:
+
+- `rm -rf` - removing a full directory of any kind - BANNED
+- `git clean` - removing ignored files in git - BANNED
+- `cmake` -- only interact with CMake through the shell scripts in this repository.
+
+## Code Comments Rules
+
+- All code comments should default to *all lowercase*!
+  > Still use correct capitalization for acronyms, unit abbreviations, etc, e.g. `MHz`, not `mhz`.
+
 ## Project Description
 msgpassing is a cross-platform application designed to demonstrate message passing between frontend and backend components. The project is partially implemented with the intent that:
 - Frontend will be implemented in TypeScript using Tauri's TypeScript APIs
@@ -64,14 +79,11 @@ The Tauri Rust layer is intentionally minimal and serves as a bridge to connect 
 - `./devt`: Run the Tauri application in development mode (frontend + minimal Tauri backend)
 - `./devc`: Build and run the C++ component
 
-### Build Process
-1. Run `pnpm install` to install Node.js dependencies
-2. Run `pnpm typegen` to generate TypeScript code from protobuf definitions
-3. Configure C++ build environment with `src-cpp/config.sh`
-4. Build C++ components using Ninja
-5. Run `pnpm tauri dev` to start the Tauri application (frontend with minimal Rust bridge)
+## Testing C++ Code
 
-Note: The C++ backend is intended to be connected via WebSocket or similar IPC mechanism to the TypeScript frontend.
+### Building the C++ Code
+
+To build the C++ codebase, simply run the `./dev_setup` command, which will build but not run the C++ project.
 
 ## Protobuf Definitions
 
