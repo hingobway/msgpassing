@@ -13,10 +13,10 @@
 
 using namespace std::chrono_literals;
 
-class WebSocketBase : public CivetWebSocketHandler
+class ws_server_t : public CivetWebSocketHandler
 {
  public:
-   explicit WebSocketBase(std::string name) : name_(std::move(name))
+   explicit ws_server_t(std::string name, std::shared_ptr<msg_q_t> msgq) : name_(std::move(name)), msgq_(msgq)
    {
    }
 
@@ -119,12 +119,6 @@ class WebSocketBase : public CivetWebSocketHandler
       return true;
    }
 
-   // Set the message router instance
-   void setMessageRouter(std::shared_ptr<msg_q_t> router)
-   {
-      msgq_ = router;
-   }
-
  private:
    const std::string name_;
    mutable std::mutex mutex_;
@@ -134,7 +128,7 @@ class WebSocketBase : public CivetWebSocketHandler
 
 // ----------------------
 
-void start_ws()
+void start_ws(std::shared_ptr<msg_q_t> msgq)
 {
    constexpr uint32_t PORT = 8081;
    LOG("Hello, civetweb websocket port:{}!", PORT);
@@ -154,11 +148,7 @@ void start_ws()
    // clang-format on
 
    auto server = std::make_shared<CivetServer>(options);
-   auto ws = std::make_shared<WebSocketBase>("simple");
-
-   // Create and set up message router
-   auto msgq = std::make_shared<msg_q_t>();
-   ws->setMessageRouter(msgq);
+   auto ws = std::make_shared<ws_server_t>("simple", msgq);
 
    server->addWebSocketHandler("/ws", *ws);
    while (true)

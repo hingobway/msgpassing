@@ -9,9 +9,9 @@
 
 #include "util/log.h"
 
-#include "ws.h"
-#include "msg_q.h"
 #include "msg_handler.h"
+#include "msg_q.h"
+#include "ws.h"
 
 int main()
 {
@@ -71,18 +71,15 @@ int main()
 
    LOG("# of threads possible is {}", std::thread::hardware_concurrency());
 
-   // Create message router and handler
+   // create shared message queue
    auto msgq = std::make_shared<msg_q_t>();
-   auto message_handler = std::make_shared<message_handler_t>(msgq);
-   
-   // Start the message handler
-   message_handler->start();
-   
-   // Start WebSocket server
-   std::thread ws_thread(start_ws);
-   
-   // Set the message router in WebSocket handler (this is done in start_ws now)
-   
+
+   message_handler_t msg_handler(msgq);
+   msg_handler.start(); // start msg handling thread
+
+   // Start WebSocket server with shared message router
+   std::thread ws_thread(start_ws, msgq);
+
    LOG("exiting now...");
 
    if (ws_thread.joinable())
@@ -94,9 +91,6 @@ int main()
    {
       LOG("couldnt join ws.");
    }
-
-   // Stop the message handler
-   message_handler->stop();
 
    return 0;
 }

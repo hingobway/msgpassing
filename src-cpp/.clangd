@@ -4,6 +4,9 @@ InlayHints:
   Enabled: true
   DeducedTypes: false
 
+Diagnostics:
+  UnusedIncludes: None
+
 # Completion:
 #   ArgumentLists: Delimiters
 #   HeaderInsertion: IWYU
