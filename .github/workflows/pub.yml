@@ -1,0 +1,25 @@
+name: proj build
+on:
+  # push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: mamba install
+        env:
+          VERSION: 2.9.0-0
+        run: |
+          "${SHELL}" <(curl -L micro.mamba.pm)
+      - name: build app
+        run: |
+          sh/build
+          tar -czvf dist.tar.gz _dist
+
+      - name: upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist.tar.gz
