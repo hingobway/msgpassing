@@ -1,0 +1,12 @@
+#!/bin/bash
+set -e
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
+micromamba --version > /dev/null
+
+ENVN='/tmp/vcbuild'
+
+micromamba create -y -p $ENVN -f build_env.yml
+micromamba run -p $ENVN \
+  voici build \
+  --contents contents \
+  --output-dir _dist

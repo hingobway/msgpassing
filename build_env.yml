@@ -1,0 +1,5 @@
+name: voici_build
+channels:
+  - https://repo.prefix.dev/conda-forge
+dependencies:
+  - voici

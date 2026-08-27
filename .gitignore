@@ -1,0 +1,7 @@
+_dist
+_dist*
+.jupyterlite*
+*.nc
+*.png
+
+.DS_Store

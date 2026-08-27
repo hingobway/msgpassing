@@ -1,0 +1,10 @@
+name: jll-env
+channels:
+  - https://repo.prefix.dev/conda-forge
+dependencies:
+  - python
+  - pip
+  - jupyter_server
+  - jupyterlite-core >=0.7
+  - jupyterlite-xeus >=4.3
+  - notebook >=7.5
