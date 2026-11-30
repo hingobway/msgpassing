@@ -25,23 +25,23 @@ uint64_t now_ms()
 
 void handle_ping(const base::v1::Envelope &envelope)
 {
-    base::v1::Envelope reply;
-    auto &msg = *reply.mutable_pong();
-    msg.set_ping_sent_at_ms(envelope.ping().sent_at_ms());
-    msg.set_sent_at_ms(now_ms());
-    static_cast<void>(WSS.send(reply));
+    base::v1::Envelope packet;
+    auto &rep = *packet.mutable_pong();
+    rep.set_ping_sent_at_ms(envelope.ping().sent_at_ms());
+    rep.set_sent_at_ms(now_ms());
+    static_cast<void>(WSS.send(packet));
 }
 
 void handle_echo_request(const base::v1::Envelope &envelope)
 {
-    const auto &request = envelope.echo_request();
+    const auto &req = envelope.echo_request();
 
-    base::v1::Envelope reply;
-    auto &msg = *reply.mutable_echo_response();
-    msg.set_text(request.text());
-    msg.set_request_sent_at_ms(request.sent_at_ms());
-    msg.set_sent_at_ms(now_ms());
-    static_cast<void>(WSS.send(reply));
+    base::v1::Envelope packet;
+    auto &rep = *packet.mutable_echo_response();
+    rep.set_text(req.text());
+    rep.set_request_sent_at_ms(req.sent_at_ms());
+    rep.set_sent_at_ms(now_ms());
+    static_cast<void>(WSS.send(packet));
 }
 
 // the demo's tap: mirrors the frontend's useAnyMessage, showing every inbound
@@ -74,11 +74,9 @@ void time_tick_loop(std::stop_token stop_token)
 
 std::jthread start_demo()
 {
-    auto &server = ws_server_t::the();
-
-    server.on(base::v1::Envelope::kPing, handle_ping);
-    server.on(base::v1::Envelope::kEchoRequest, handle_echo_request);
-    server.on_any(log_inbound);
+    WSS.on(base::v1::Envelope::kPing, handle_ping);
+    WSS.on(base::v1::Envelope::kEchoRequest, handle_echo_request);
+    WSS.on_any(log_inbound);
 
     return std::jthread{time_tick_loop};
 }
