@@ -1,18 +1,19 @@
 # AGENTS.md
 
-Building-block scaffold for a desktop app: a Tauri webview shell with a React/TS frontend (`src-tsx/`) that talks over WebSocket to a C++ backend (`src-cpp/`). Message types are defined once in `proto/` and generated for both sides. Much of the current code is test material (`src-tsx/testmsg.ts`, the hexdump view in `src-tsx/App.tsx`, the echo server in `src-cpp/ws.cpp`).
+Building-block platform for a desktop app: a Tauri webview shell with a React/TS frontend (`src-tsx/`) that talks over WebSocket to a C++ backend (`src-cpp/`). Message types are defined once in `proto/` and generated for both sides. Each side has an app-agnostic platform layer (`src-tsx/ws/` `MessageBus`, `src-cpp/ws.*` `ws_server_t`) and a demo layer that exercises it (`App.tsx` echo playground, `demo.cpp` handler registration, `main.cpp` composition root). See `plan/architecture.md` for the design and its rationale.
 
 ## Architecture
 
-- The frontend connects straight to the C++ server (`ws://localhost:8081/ws`, see `src-tsx/ws.ts`). `src-tauri/` is only a shell: no commands and no IPC.
+- The frontend connects straight to the C++ server (`ws://localhost:8081/ws`, default URL in `src-tsx/ws/messageBus.ts`). `src-tauri/` is only a shell: no commands and no IPC.
 - The backend is a separate process (CivetWeb, binary `msgpassing`). Start it yourself; the UI does not launch it.
-- The socket currently echoes text frames. Protobuf is not yet sent over it, so don't assume binary framing exists.
+- The wire carries protobuf in binary frames only: one serialized `base.v1.Envelope` per frame, dispatched on its oneof case on both ends. Backend `send` goes to every connected client — the app never holds a connection handle; handlers reach the one server via `ws_server_t::the()`. The frontend bus reconnects with backoff; the backend answers WS-level pings, caps reassembly at 4 MiB, and drains cleanly on SIGINT/SIGTERM.
+- Backend port: `msgpassing [port]` — no argv (or `0`) picks an OS-assigned port, logged on startup; the binary has no default. The dev value 8081 lives in `sh/run`/`sh/cwatch` (`WS_PORT` env overrides it).
 - Ports: Vite 1420 (strict), HMR 1421 only when `TAURI_DEV_HOST` is set, WebSocket 8081.
 
 ## Protos and codegen
 
-- `proto/` is the source of truth (edition 2024, package `base.v1`). Lint with `pnpm exec buf lint`. `buf.yaml` also enables `breaking: FILE`.
-- `pnpm typegen` (`buf generate`) writes TS to `src-tsx/protos/` and C++ to `src-cpp/protos/`. Both are gitignored: don't hand-edit or commit them.
+- `proto/` is the source of truth (edition 2024, package `base.v1`). Split by feature, not per message: `envelope.proto` holds `Envelope` and the manually-listed oneof; each feature's messages live in their own file under `base/v1/msg/` (`ping.proto`, `echo.proto`, `time_tick.proto`) and are imported by `envelope.proto`. A new feature adds one file plus one oneof entry. Lint with `pnpm exec buf lint` — `buf.yaml` waives `PACKAGE_DIRECTORY_MATCH`/`PACKAGE_SAME_DIRECTORY` for the subfolder, and enables `breaking: FILE`.
+- `pnpm typegen` (`buf generate`) writes TS to `src-tsx/protos/` and C++ to `src-cpp/protos/`. Both are gitignored: don't hand-edit or commit them. `buf generate` does not delete stale outputs — if you rename or remove a proto file, clear both `protos/` trees before regenerating.
 - C++ generation uses `protoc_builtin`, so **`protoc` must be on PATH**. Without it, typegen fails with `plugin cpp: exec: "protoc": executable file not found`.
 - Run codegen before CMake configure. `proto_gen` has no sources until `src-cpp/protos/**/*.cc` exists, and configure fails with `No SOURCES given to target: proto_gen`.
 - Until typegen has run, `pnpm build` fails on the missing `./protos/...` imports.
@@ -30,9 +31,10 @@ Scripts live in `sh/`. Each one `cd`s to the repo root itself, so run them from 
 - Proto watcher: `sh/typewatch` re-runs `pnpm typegen` on any `proto/` change (buf has no `generate --watch`). Comment-only edits change only the TS output (protoc's C++ codegen doesn't embed comments).
 - Single dev command: `sh/dev` runs the proto watcher, backend, and Vite together (`concurrently`). Proto edits regenerate TS (Vite HMR picks it up) and stage new C++ sources; run `sh/cbuild` when you want them built, and the backend restarts onto the new binary.
 - UI dev: `sh/uidev` (`pnpm tauri dev`). It starts Vite via `beforeDevCommand`. Requires a Rust toolchain. `sh/uidev-web` is the headless alternative: Vite in a plain browser, no Tauri shell; run the backend separately with `sh/run`.
-- Frontend typecheck and build: `pnpm build` (`tsc && vite build`). This is the only typecheck. It currently fails only on `Uint8Array.fromHex` in `src-tsx/App.tsx` and `src-tsx/testmsg.ts`, which the TS 5.8 typings don't include. This is pre-existing and unrelated to codegen.
+- Frontend typecheck and build: `pnpm build` (`tsc && vite build`). This is the only typecheck. `App.tsx` renders payload JSON through an exhaustive switch over the oneof cases, so adding a proto case fails the build until the demo handles it.
 - There are no test or lint scripts, and no tests in the repo. Verify with `pnpm build`, the `ninja` build, and `pnpm exec buf lint`.
-- Formatting is not scripted. TS uses Prettier (`.prettierrc`: single quotes, 2 spaces, Tailwind plugin); run `pnpm exec prettier --write <file>`. C++ uses `.clang-format` (Microsoft base, **3-space indent**).
+- Formatting is not scripted. TS uses Prettier (`.prettierrc`: single quotes, 2 spaces, Tailwind plugin); run `pnpm exec prettier --write <file>`. C++ uses `.clang-format` (Microsoft base, **4-space indent**).
+- C++ naming: snake_case everywhere, with type suffixes — `*_t` for classes/structs/type aliases, `*_e` for enums (enum values UPPER_SNAKE). Generated protobuf code and `extern/` are exempt.
 
 ## Setup
 

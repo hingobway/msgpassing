@@ -1,74 +1,42 @@
-
-#include "protos/base/v1/msg.pb.h"
-#include "protos/base/v1/user.pb.h"
-
-#include <cstddef>
+#include <csignal>
 #include <cstdint>
-#include <vector>
+#include <cstdlib>
 
+#include "demo.h"
 #include "util/log.h"
-
 #include "ws.h"
 
-int main()
+int main(int argc, char **argv)
 {
-   using base::v1::User, base::v1::BaseMessage;
+    // no argument leans on civetweb picking a free port, which start() logs once bound
+    uint16_t port = 0;
+    if (argc > 1)
+    {
+        const char *arg = argv[1];
+        char *end = nullptr;
+        const long requested = std::strtol(arg, &end, 10);
 
-   {
-      BaseMessage bmsg;
-      auto &msg = *bmsg.mutable_type2();
-      msg.set_hello("my message to you");
-      msg.set_status(true);
+        // a launcher passing garbage needs a loud failure, not a silent default
+        if (end == arg || *end != '\0' || requested < 0 || requested > 65535)
+        {
+            LOGF("usage: {} [port] (no port picks a free one)", argv[0]);
+            return 1;
+        }
+        port = static_cast<uint16_t>(requested);
+    }
 
-      std::vector<uint8_t> bin(bmsg.ByteSizeLong());
-      (void)bmsg.SerializeToArray(bin.data(), bin.size());
+    auto &server = ws_server_t::the();
 
-      LOGF("THE MESSAGE:");
-      for (const auto &b : bin)
-      {
-         LOGCF("{:02X}", b);
-      }
-      LOGF("\n");
+    static ws_server_t *shutdown_target = &server; // signal handlers cannot capture
 
-      // switch (bmsg.msg_case())
-      // {
-      // case BaseMessage::kType1: {
-      //    const auto &msg = bmsg.type1();
-      // }
-      // break;
-      // case BaseMessage::kType2: {
-      // }
-      // break;
-      // default: {
-      // }
-      // break;
-      // }
-      // return 0;
-   }
+    // on proc end, run stop() to drain messages cleanly
+    std::signal(SIGINT, [](int) { shutdown_target->stop(); });
+    std::signal(SIGTERM, [](int) { shutdown_target->stop(); });
 
-   User user;
-   // user.set_age(39);
-   user.set_name("michael b foster");
-   user.set_role(User::ROLE_CONTRIBUTOR);
-   for (size_t i = 0; i < 2; i++)
-   {
-      auto &note = *user.add_notes();
-      note.set_body(std::format("note #{}", i + 1));
-   }
+    auto ticker = start_demo();
 
-   std::vector<uint8_t> msg(user.ByteSizeLong());
-   (void)user.SerializeToArray(msg.data(), msg.size());
+    server.start(port);
 
-   LOGF("THE MESSAGE:");
-   for (const auto &b : msg)
-   {
-      LOGCF("{:02X}", b);
-   }
-   LOGF("\n");
-
-   start_ws();
-
-   LOGF("exiting now...");
-
-   return 0;
+    LOGF("websocket server stopped");
+    return 0;
 }

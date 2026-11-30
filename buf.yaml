@@ -5,6 +5,12 @@ modules:
 lint:
   use:
     - STANDARD
+  # message defs live in base/v1/msg/ under the same base.v1 package; these rules
+  # want every file's directory to match the package exactly and all files of a
+  # package in one directory
+  except:
+    - PACKAGE_DIRECTORY_MATCH
+    - PACKAGE_SAME_DIRECTORY
 breaking:
   use:
     - FILE

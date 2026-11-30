@@ -1,5 +1,14 @@
 InlayHints:
   Enabled: true
   DeducedTypes: false
-# Documentation:
-#   CommentFormat: Doxygen
+
+Documentation:
+  CommentFormat: Doxygen
+
+Diagnostics:
+  UnusedIncludes: None
+  ClangTidy:
+    Remove: ['*']
+
+Completion:
+  ArgumentLists: None

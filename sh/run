@@ -2,10 +2,13 @@
 set -e
 cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
+# dev instances pin a known port; a bare binary picks a free one
+WS_PORT="${WS_PORT:-8081}"
+
 sh/cbuild
 
 echo -----------------------------
 echo
 
 cd build
-./msgpassing
+./msgpassing "$WS_PORT"

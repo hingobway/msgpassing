@@ -1,0 +1,19 @@
+edition = "2024";
+
+package base.v1;
+
+import "base/v1/msg/echo.proto";
+import "base/v1/msg/ping.proto";
+import "base/v1/msg/time_tick.proto";
+
+// the thing on the wire: one serialized Envelope per WebSocket binary frame,
+// with the oneof case as the dispatch key on both ends
+message Envelope {
+  oneof msg {
+    Ping ping = 1;
+    Pong pong = 2;
+    EchoRequest echo_request = 3;
+    EchoResponse echo_response = 4;
+    TimeTick time_tick = 5;
+  }
+}

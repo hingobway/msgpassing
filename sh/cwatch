@@ -2,6 +2,9 @@
 set -e
 cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
+# dev instances pin a known port; a bare binary picks a free one
+WS_PORT="${WS_PORT:-8081}"
+
 # runs the backend, restarting when a new build is marked ready
 # cmake post build touches dev.ready whenever the binary is rebuilt
-pnpm exec nodemon -w build/dev.ready -x ./build/msgpassing
+pnpm exec nodemon -w build/dev.ready -x "./build/msgpassing ${WS_PORT}"

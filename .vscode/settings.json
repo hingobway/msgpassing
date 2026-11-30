@@ -1,5 +1,9 @@
 {
   "clangd.enable": true,
   "C_Cpp.intelliSenseEngine": "disabled",
-  "cmake.sourceDirectory": "/home/mbf/0-dev/msgpass"
+  "cmake.sourceDirectory": "/home/mbf/0-dev/msgpass",
+
+  "[cpp]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+  }
 }

@@ -1,0 +1,7 @@
+edition = "2024";
+
+package base.v1;
+
+message TimeTick {
+  uint64 sent_at_ms = 1;
+}

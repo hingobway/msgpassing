@@ -13,7 +13,7 @@ file(GLOB_RECURSE LOC_PROTO_SRC CONFIGURE_DEPENDS
 target_sources(proto_gen PRIVATE
   ${LOC_PROTO_SRC}
 )
-target_include_directories(proto_gen PRIVATE
+target_include_directories(proto_gen PUBLIC
   ${CMAKE_HOME_DIRECTORY}/src-cpp/protos
 )
 target_link_libraries(proto_gen PUBLIC

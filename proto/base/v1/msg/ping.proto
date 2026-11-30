@@ -1,0 +1,12 @@
+edition = "2024";
+
+package base.v1;
+
+message Ping {
+  uint64 sent_at_ms = 1;
+}
+
+message Pong {
+  uint64 ping_sent_at_ms = 1;
+  uint64 sent_at_ms = 2;
+}

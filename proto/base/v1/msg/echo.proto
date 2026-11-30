@@ -1,0 +1,14 @@
+edition = "2024";
+
+package base.v1;
+
+message EchoRequest {
+  string text = 1;
+  uint64 sent_at_ms = 2;
+}
+
+message EchoResponse {
+  string text = 1;
+  uint64 request_sent_at_ms = 2;
+  uint64 sent_at_ms = 3;
+}
