@@ -9,9 +9,8 @@
 
 ## usage
 
-use the `./dev*` scripts for now.
+scripts live in `sh/`:
 
-build config : `./dev_setup`
-
-run full app: `./devt`  
-run c app: `./devc`
+- setup (install, typegen, configure, build): `sh/init`
+- run c backend: `sh/run`
+- run ui: `sh/uidev`

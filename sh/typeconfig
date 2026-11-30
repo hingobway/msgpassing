@@ -1,8 +1,6 @@
 #!/bin/bash
+set -e
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-bash -e << EOF
 pnpm typegen
-cd src-cpp
-./config.sh
-
-EOF
+sh/cconfig

@@ -1,12 +1,9 @@
 #!/bin/bash
+set -e
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-bash -e << EOF
 pnpm install
 pnpm typegen
 
-cd src-cpp
-./config.sh
-cd build
-ninja
-
-EOF
+sh/cconfig
+sh/cbuild

@@ -1,12 +1,11 @@
 #!/bin/bash
+set -e
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-bash -e << EOF
-cd src-cpp/build
-ninja
+sh/cbuild
 
 echo -----------------------------
 echo
 
+cd src-cpp/build
 ./msgpassing
-
-EOF
