@@ -1,4 +1,5 @@
 {
   "clangd.enable": true,
-  "C_Cpp.intelliSenseEngine": "disabled"
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "cmake.sourceDirectory": "/home/mbf/0-dev/msgpass/src-cpp"
 }

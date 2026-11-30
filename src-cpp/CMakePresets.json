@@ -18,5 +18,11 @@
         "CMAKE_BUILD_TYPE": "Release"
       }
     }
+  ],
+  "buildPresets": [
+    {
+      "name": "main",
+      "configurePreset": "main"
+    }
   ]
 }
