@@ -1,5 +1,5 @@
 
-#include "base/v1/msg.pb.h"
+#include "protos/base/v1/msg.pb.h"
 #include "protos/base/v1/user.pb.h"
 
 #include <cstddef>
@@ -23,12 +23,12 @@ int main()
       std::vector<uint8_t> bin(bmsg.ByteSizeLong());
       (void)bmsg.SerializeToArray(bin.data(), bin.size());
 
-      LOG("THE MESSAGE:");
+      LOGF("THE MESSAGE:");
       for (const auto &b : bin)
       {
-         LOGC("{:02X}", b);
+         LOGCF("{:02X}", b);
       }
-      LOG("\n");
+      LOGF("\n");
 
       // switch (bmsg.msg_case())
       // {
@@ -59,16 +59,16 @@ int main()
    std::vector<uint8_t> msg(user.ByteSizeLong());
    (void)user.SerializeToArray(msg.data(), msg.size());
 
-   LOG("THE MESSAGE:");
+   LOGF("THE MESSAGE:");
    for (const auto &b : msg)
    {
-      LOGC("{:02X}", b);
+      LOGCF("{:02X}", b);
    }
-   LOG("\n");
+   LOGF("\n");
 
    start_ws();
 
-   LOG("exiting now...");
+   LOGF("exiting now...");
 
    return 0;
 }

@@ -22,3 +22,7 @@ dist-ssr
 *.sw?
 
 src-*/protos
+
+# cpp build dirs (root-level CMake)
+/build*/
+.cache

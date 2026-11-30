@@ -16,8 +16,8 @@ if(NOT MSVC)
 endif()
 
 target_sources(${PROJECT_NAME} PRIVATE
-  ${CMAKE_CURRENT_LIST_DIR}/src/main.cpp
-  ${CMAKE_CURRENT_LIST_DIR}/src/ws.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/src-cpp/main.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/src-cpp/ws.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
@@ -25,5 +25,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
-  ${CMAKE_CURRENT_LIST_DIR}
+  ${CMAKE_CURRENT_LIST_DIR}/src-cpp
+)
+
+# dev watcher signal: watcher restarts the dev server when this file changes
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E
+  touch ${CMAKE_CURRENT_BINARY_DIR}/dev.ready
 )

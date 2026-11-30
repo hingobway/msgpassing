@@ -2,5 +2,4 @@
 set -e
 cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-cd src-cpp
 cmake --build --preset main

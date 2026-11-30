@@ -47,7 +47,7 @@ class WebSocketBase : public CivetWebSocketHandler
          switch (current_opcode_)
          {
          case MG_WEBSOCKET_OPCODE_TEXT: {
-            LOG("RECEIVED: {}", data_.str());
+            LOGF("RECEIVED: {}", data_.str());
          }
          break;
          default: {
@@ -128,7 +128,7 @@ thread_local std::stringstream WebSocketBase::data_;
 void start_ws()
 {
    constexpr uint32_t PORT = 8081;
-   LOG("Hello, civetweb websocket port:{}!", PORT);
+   LOGF("Hello, civetweb websocket port:{}!", PORT);
 
    mg_init_library(0);
 

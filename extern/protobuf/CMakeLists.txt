@@ -8,13 +8,13 @@ add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/protobuf)
 add_library(proto_gen STATIC)
 
 file(GLOB_RECURSE LOC_PROTO_SRC CONFIGURE_DEPENDS
-  "${CMAKE_HOME_DIRECTORY}/protos/**/*.cc"
+  "${CMAKE_HOME_DIRECTORY}/src-cpp/protos/**/*.cc"
 )
 target_sources(proto_gen PRIVATE
   ${LOC_PROTO_SRC}
 )
-target_include_directories(proto_gen PUBLIC
-  ${CMAKE_HOME_DIRECTORY}/protos
+target_include_directories(proto_gen PRIVATE
+  ${CMAKE_HOME_DIRECTORY}/src-cpp/protos
 )
 target_link_libraries(proto_gen PUBLIC
   protobuf::libprotobuf

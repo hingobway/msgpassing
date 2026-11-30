@@ -7,5 +7,5 @@ sh/cbuild
 echo -----------------------------
 echo
 
-cd src-cpp/build
+cd build
 ./msgpassing

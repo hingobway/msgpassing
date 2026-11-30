@@ -1,0 +1,6 @@
+#!/bin/bash
+set -e
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+# regen types
+pnpm exec nodemon -w proto -e proto --exec "pnpm typegen"

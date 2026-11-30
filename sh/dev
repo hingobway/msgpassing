@@ -1,0 +1,11 @@
+#!/bin/bash
+set -e
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+# assumes the tree is set up (sh/init): codegen must have run before cbuild can
+# configure proto_gen sources.
+pnpm exec concurrently \
+  -k -n proto,cpp,vite -c yellow,blue,green \
+  "sh/typewatch" \
+  "sh/cwatch" \
+  "pnpm dev"
