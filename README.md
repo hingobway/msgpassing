@@ -28,26 +28,18 @@ sh/init    # pnpm install, typegen, cmake configure, build
 the normal loop is one command:
 
 ```sh
-sh/dev
+sh/dev      # dev with web UI only
+#  - OR -
+sh/dev -t   # dev with full tauri app runner
 ```
 
-this runs a proto watcher, the backend, and vite together:
+this runs a proto watcher, the backend, and vite together.
 
-- edit a proto -> codegen reruns (`sh/typewatch`); the ts side hot-reloads and
-  new c++ sources are staged
-- edit ts -> vite hmr
 - the c++ side is deliberately not watched. build when you're ready:
 
 ```sh
 sh/cbuild   # the backend restarts onto the new binary when the link lands
 ```
-
-other entry points:
-
-- backend only, restart on relink: `sh/cwatch`
-- backend only, run once: `sh/run` (builds first)
-- ui only, headless (plain browser): `sh/uidev-web`
-- ui + tauri shell (needs a display): `sh/uidev`
 
 ## build
 

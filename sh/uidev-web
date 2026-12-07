@@ -1,7 +1,0 @@
-#!/bin/bash
-set -e
-cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
-
-# headless alternative to sh/uidev: vite in a plain browser, no tauri shell
-# need to start the backend separately with sh/run
-pnpm dev

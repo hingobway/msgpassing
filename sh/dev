@@ -2,10 +2,17 @@
 set -e
 cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-# assumes the tree is set up (sh/init): codegen must have run before cbuild can
-# configure proto_gen sources.
+if [[ $1 == '-t' ]]; then
+  echo ' -- RUNNING TAURI BUILD'
+  UI_COMMAND="pnpm tauri dev"
+else
+  echo ' -- RUNNING WEB SERVER (NO TAURI)'
+  UI_COMMAND="pnpm dev"
+fi
+
+# run simultaneously: proto codegen, cpp backend, frontend ui
 pnpm exec concurrently \
   -k -n proto,cpp,vite -c yellow,blue,green \
   "sh/typewatch" \
   "sh/cwatch" \
-  "pnpm dev"
+  "${UI_COMMAND}"
