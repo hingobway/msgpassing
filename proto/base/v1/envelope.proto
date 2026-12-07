@@ -3,6 +3,7 @@ edition = "2024";
 package base.v1;
 
 import "base/v1/msg/echo.proto";
+import "base/v1/msg/mpp.proto";
 import "base/v1/msg/ping.proto";
 import "base/v1/msg/time_tick.proto";
 
@@ -15,5 +16,8 @@ message Envelope {
     EchoRequest echo_request = 3;
     EchoResponse echo_response = 4;
     TimeTick time_tick = 5;
+
+    ReadAudioReq read_audio_req = 6;
+    ReadAudioRep read_audio_rep = 7;
   }
 }

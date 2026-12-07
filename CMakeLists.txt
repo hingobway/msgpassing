@@ -19,6 +19,7 @@ target_sources(${PROJECT_NAME} PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/src-cpp/main.cpp
   ${CMAKE_CURRENT_LIST_DIR}/src-cpp/demo.cpp
   ${CMAKE_CURRENT_LIST_DIR}/src-cpp/ws.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/src-cpp/newmod.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

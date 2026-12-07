@@ -9,6 +9,6 @@
 }
 
 body {
-  @apply antialiased overflow-hidden text-sm;
+  @apply antialiased text-sm;
   @apply bg-tblack text-twhite;
 }

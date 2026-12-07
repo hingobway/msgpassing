@@ -1,0 +1,18 @@
+edition = "2024";
+
+package base.v1;
+
+message ReadAudioReq {
+  string uid = 9000;
+
+  string file_path = 1;
+  uint32 sample_rate = 2;
+}
+
+message ReadAudioRep {
+  string uid = 9000;
+  uint64 msg_time = 9001;
+
+  bool success = 1;
+  repeated uint32 marker = 2;
+}

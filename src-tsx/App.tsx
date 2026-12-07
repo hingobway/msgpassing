@@ -15,6 +15,7 @@ import {
   type MsgCase,
   type WSStatus,
 } from './ws';
+import Atest from './mpp/Atest';
 
 const LOG_LIMIT = 200;
 const BOTTOM_SLACK_PX = 24;
@@ -92,6 +93,8 @@ export default function App() {
   };
 
   const canSend = status === 'open';
+
+   return <Atest />;
 
   return (
     <div
