@@ -1,0 +1,9 @@
+edition = "2024";
+
+package base.v1;
+
+// the reply for a failed request; carries reply_to like any other reply
+message Error {
+  string code = 1;
+  string detail = 2;
+}

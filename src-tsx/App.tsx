@@ -1,8 +1,6 @@
 import * as buf from '@bufbuild/protobuf';
 import { SubmitEventHandler, useEffect, useRef, useState } from 'react';
 import { EnvelopeSchema } from './protos/base/v1/envelope_pb';
-import { EchoRequestSchema } from './protos/base/v1/msg/echo_pb';
-import { PingSchema } from './protos/base/v1/msg/ping_pb';
 import { clsx, clmx } from './util/clx';
 import {
   WS_URL,
@@ -15,7 +13,6 @@ import {
   type MsgCase,
   type WSStatus,
 } from './ws';
-import Atest from './mpp/Atest';
 
 const LOG_LIMIT = 200;
 const BOTTOM_SLACK_PX = 24;
@@ -38,22 +35,25 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [rttMs, setRttMs] = useState<number | null>(null);
   const nextId = useRef(0);
+  const pingSentAt = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
 
   useAnyMessage((frame) => {
     const entry: LogEntry = {
-      id: nextId.current++,
+      key: nextId.current++,
       direction: frame.direction,
       case: frame.msg.case,
+      id: frame.id,
+      replyTo: frame.replyTo,
       json: payloadJson(frame.msg),
       at: new Date().toLocaleTimeString(undefined, { hour12: false }),
     };
     setLog((prev) => [...prev, entry].slice(-LOG_LIMIT));
   });
 
-  useMessage('pong', (pong) => {
-    setRttMs(Date.now() - Number(pong.pingSentAtMs));
+  useMessage('pong', () => {
+    setRttMs(Date.now() - pingSentAt.current);
   });
 
   useEffect(() => {
@@ -70,7 +70,8 @@ export default function App() {
   };
 
   const sendPing = () => {
-    bus.send('ping', buf.create(PingSchema, { sentAtMs: BigInt(Date.now()) }));
+    pingSentAt.current = Date.now();
+    bus.send('ping');
   };
 
   const clearLog = () => {
@@ -82,19 +83,12 @@ export default function App() {
     e.preventDefault();
     const text = draft.trim();
     if (text === '') return;
-    bus.send(
-      'echoRequest',
-      buf.create(EchoRequestSchema, {
-        text,
-        sentAtMs: BigInt(Date.now()),
-      }),
-    );
+    // a failed request shows up in the frame log as an error reply
+    void bus.request('echoReq', { text });
     setDraft('');
   };
 
   const canSend = status === 'open';
-
-   return <Atest />;
 
   return (
     <div
@@ -159,7 +153,7 @@ export default function App() {
             const incoming = entry.direction === 'in';
             return (
               <div
-                key={entry.id}
+                key={entry.key}
                 className="col-span-full grid grid-cols-subgrid items-baseline"
               >
                 <span
@@ -177,6 +171,16 @@ export default function App() {
                   )}
                 >
                   {entry.case}
+                  {entry.id !== 0n && (
+                    <span className="ml-1 text-zinc-500">
+                      #{entry.id.toString()}
+                    </span>
+                  )}
+                  {entry.replyTo !== 0n && (
+                    <span className="ml-1 text-zinc-500">
+                      ↩{entry.replyTo.toString()}
+                    </span>
+                  )}
                 </span>
                 <span className="break-all text-zinc-400">{entry.json}</span>
               </div>
@@ -215,9 +219,11 @@ function payloadJson(msg: EnvelopeMsg): string {
 }
 
 type LogEntry = {
-  id: number;
+  key: number;
   direction: Frame['direction'];
   case: MsgCase;
+  id: bigint;
+  replyTo: bigint;
   json: string;
   at: string;
 };

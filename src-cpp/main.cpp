@@ -34,7 +34,7 @@ int main(int argc, char **argv)
     std::signal(SIGINT, [](int) { shutdown_target->stop(); });
     std::signal(SIGTERM, [](int) { shutdown_target->stop(); });
 
-    // auto ticker = start_demo();
+    auto ticker = start_demo();
     newmod_t nm;
 
     server.start(port);

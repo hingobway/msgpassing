@@ -3,18 +3,31 @@ edition = "2024";
 package base.v1;
 
 import "base/v1/msg/echo.proto";
+import "base/v1/msg/error.proto";
 import "base/v1/msg/mpp.proto";
 import "base/v1/msg/ping.proto";
 import "base/v1/msg/time_tick.proto";
 
-// the thing on the wire: one serialized Envelope per WebSocket binary frame,
-// with the oneof case as the dispatch key on both ends
+/**
+ * the thing on the wire: one serialized Envelope per WebSocket binary frame,
+ *   with the oneof case as the dispatch key on both ends.
+ *   replies carry reply_to matched against the requester's pending ids.
+ *
+ * both platforms stamp sent_ms at send time. nobody sets these by hand:
+ *   req/rep pairs are named *_req/*_rep, and errors reply as Error
+ */
 message Envelope {
+  uint64 id = 9000;
+  uint64 reply_to = 9001;
+  uint64 sent_ms = 9002;
+
   oneof msg {
+    Error error = 9003;
+
     Ping ping = 1;
     Pong pong = 2;
-    EchoRequest echo_request = 3;
-    EchoResponse echo_response = 4;
+    EchoReq echo_req = 3;
+    EchoRep echo_rep = 4;
     TimeTick time_tick = 5;
 
     ReadAudioReq read_audio_req = 6;

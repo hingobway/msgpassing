@@ -1,5 +1,6 @@
 #include "ws.h"
 
+#include <chrono>
 #include <cstdint>
 #include <format>
 #include <memory>
@@ -16,6 +17,12 @@ namespace
 // one legitimate envelope stays far below this; the bound stops a client from
 // growing the reassembly buffer without limit
 constexpr size_t MAX_MESSAGE_BYTES = 4 * 1024 * 1024;
+
+uint64_t now_ms()
+{
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+}
 
 } // namespace
 
@@ -59,10 +66,13 @@ size_t ws_server_t::send(const base::v1::Envelope &envelope)
         return 0;
     }
 
-    std::string bytes(envelope.ByteSizeLong(), '\0');
-    if (!envelope.SerializeToArray(bytes.data(), static_cast<int>(bytes.size())))
+    base::v1::Envelope stamped = envelope;
+    stamped.set_sent_ms(now_ms());
+
+    std::string bytes(stamped.ByteSizeLong(), '\0');
+    if (!stamped.SerializeToArray(bytes.data(), static_cast<int>(bytes.size())))
     {
-        LOGF("failed to serialize envelope case {}", static_cast<int>(envelope.msg_case()));
+        LOGF("failed to serialize envelope case {}", static_cast<int>(stamped.msg_case()));
         return 0;
     }
 

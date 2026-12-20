@@ -1,10 +1,7 @@
-import { useState } from 'react';
-import {
-  ReadAudioRepSchema,
-  ReadAudioReqSchema,
-} from '../protos/base/v1/msg/mpp_pb';
-import { useMessage, useMessageBus } from '../ws';
 import * as buf from '@bufbuild/protobuf';
+import { useState } from 'react';
+import { ReadAudioRepSchema } from '../protos/base/v1/msg/mpp_pb';
+import { useMessageBus } from '../ws';
 
 export default function Atest() {
   const bus = useMessageBus();
@@ -13,25 +10,20 @@ export default function Atest() {
   const [sampleRate, setSampleRate] = useState('');
   const [resp, setResp] = useState('');
 
-  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    const rate = Number.parseInt(sampleRate, 10) || 0;
 
-    let sr = 0;
-    try {
-      sr = parseInt(sampleRate) || 0;
-    } catch (_) {}
-
-    const msg = buf.create(ReadAudioReqSchema, {
-      uid: 'my-message-id',
-      filePath: filePath,
-      sampleRate: sr,
+    const rep = await bus.request('readAudioReq', {
+      filePath,
+      sampleRate: rate,
     });
-    bus.send('readAudioReq', msg);
+    if (!rep.ok) return setResp(String(rep.error));
+
+    setResp(
+      JSON.stringify(buf.toJson(ReadAudioRepSchema, rep.data), undefined, 2),
+    );
   }
-  useMessage('readAudioRep', (v) => {
-    const j = buf.toJson(ReadAudioRepSchema, v);
-    setResp(JSON.stringify(j, undefined, 2));
-  });
 
   return (
     <div className="flex min-h-dvh flex-col bg-linear-to-b from-zinc-900 to-zinc-950 p-4">

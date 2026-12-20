@@ -17,31 +17,26 @@ namespace
 
 constexpr std::chrono::seconds TICK_INTERVAL{5};
 
-uint64_t now_ms()
-{
-    using namespace std::chrono;
-    return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
-}
-
-void handle_ping(const base::v1::Envelope &envelope)
+void handle_ping(const base::v1::Envelope &)
 {
     base::v1::Envelope packet;
-    auto &rep = *packet.mutable_pong();
-    rep.set_ping_sent_at_ms(envelope.ping().sent_at_ms());
-    rep.set_sent_at_ms(now_ms());
+    packet.mutable_pong();
     static_cast<void>(WSS.send(packet));
 }
 
-void handle_echo_request(const base::v1::Envelope &envelope)
+// takes the request envelope as its second argument: any rpc form may read
+// the correlation id or the send timestamp this way
+rpc_result_t<base::v1::EchoRep> handle_echo_req(const base::v1::EchoReq &req, const base::v1::Envelope &envelope)
 {
-    const auto &req = envelope.echo_request();
+    const auto now_ms =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
+            .count();
+    LOGF("echo request id {} arrived {} ms after send", envelope.id(),
+         now_ms - static_cast<std::int64_t>(envelope.sent_ms()));
 
-    base::v1::Envelope packet;
-    auto &rep = *packet.mutable_echo_response();
+    base::v1::EchoRep rep;
     rep.set_text(req.text());
-    rep.set_request_sent_at_ms(req.sent_at_ms());
-    rep.set_sent_at_ms(now_ms());
-    static_cast<void>(WSS.send(packet));
+    return rep;
 }
 
 // the demo's tap: mirrors the frontend's useAnyMessage, showing every inbound
@@ -64,8 +59,7 @@ void time_tick_loop(std::stop_token stop_token)
     while (!cv.wait_for(lock, stop_token, TICK_INTERVAL, [&stop_token] { return stop_token.stop_requested(); }))
     {
         base::v1::Envelope envelope;
-        auto &msg = *envelope.mutable_time_tick();
-        msg.set_sent_at_ms(now_ms());
+        envelope.mutable_time_tick();
         static_cast<void>(WSS.send(envelope));
     }
 }
@@ -75,7 +69,7 @@ void time_tick_loop(std::stop_token stop_token)
 std::jthread start_demo()
 {
     WSS.on(base::v1::Envelope::kPing, handle_ping);
-    WSS.on(base::v1::Envelope::kEchoRequest, handle_echo_request);
+    WSS.rpc(base::v1::Envelope::kEchoReq, handle_echo_req);
     WSS.on_any(log_inbound);
 
     return std::jthread{time_tick_loop};

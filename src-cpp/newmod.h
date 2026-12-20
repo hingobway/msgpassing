@@ -1,6 +1,6 @@
 #pragma once
 
-#include "base/v1/envelope.pb.h"
+#include "ws.h"
 
 class newmod_t
 {
@@ -8,5 +8,5 @@ class newmod_t
     newmod_t();
 
   private:
-    void read_audio_req(const base::v1::Envelope &c);
+    rpc_result_t<base::v1::ReadAudioRep> read_audio_req(const base::v1::ReadAudioReq &req);
 };
